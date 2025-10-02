@@ -1,0 +1,47 @@
+---
+- name: "Install and configure Nginx"
+  hosts: webservers               # Ainult web serverid grupist
+  become: yes                     # sudo: yes - kasuta sudo õigusi
+
+  tasks:
+    # Esimene task - uuenda pakettide nimekirja
+    - name: "Update apt cache"
+      apt:                        # apt moodul Debian/Ubuntu jaoks
+        update_cache: yes         # apt-get update
+        cache_valid_time: 3600    # Cache kehtib 1 tund
+
+    # Teine task - paigaldame nginx
+    - name: "Install nginx"
+      apt:
+        name: nginx               # Paketi nimi
+        state: present            # present = peab olema installitud
+      notify: start nginx         # Kui midagi muutus, käivita handler
+
+    # Kolmas task - loome oma HTML lehe
+    - name: "Create custom index page"
+      copy:                       # copy moodul kopeerib või loob faile
+        dest: /var/www/html/index.html
+        content: |                # Sisu mis faili kirjutatakse
+          <!DOCTYPE html>
+          <html>
+          <head><title>Ansible Test</title></head>
+          <body>
+            <h1>Deployed by Ansible!</h1>
+            <p>Server: {{ ansible_hostname }}</p>
+            <p>IP: {{ ansible_default_ipv4.address }}</p>
+            <p>Time: {{ ansible_date_time.iso8601 }}</p>
+          </body>
+          </html>
+      notify: restart nginx       # Kui fail muutus, restart nginx
+
+  handlers:                       # Handlerid käivituvad ainult kui notify kutsub
+    - name: start nginx
+      service:                    # service moodul teenuste haldamiseks
+        name: nginx
+        state: started            # Käivita teenus
+        enabled: yes              # Luba autostart bootil
+
+    - name: restart nginx
+      service:
+        name: nginx
+        state: restarted          # Taaskäivita teenus

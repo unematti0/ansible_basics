@@ -1,0 +1,5 @@
+---
+# Ainult webservers grupile
+nginx_port: 80
+nginx_worker_processes: auto
+mysql_port: 3306

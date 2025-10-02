@@ -1,0 +1,25 @@
+---
+- name: "Deploy website from template"
+  hosts: webservers
+  become: yes
+  vars:                           # Muutujad mida template kasutab
+    page_title: "IT College Lab"
+    site_name: "Ansible Deployment Test"
+    environment: "Development"
+    show_debug: true              # Boolean muutuja
+    services:                     # List objektidest
+      - { name: "Web Server", port: 80 }
+      - { name: "SSH", port: 22 }
+
+  tasks:
+    - name: "Deploy HTML from template"
+      template:                   # template moodul (mitte copy!)
+        src: /home/ansible/ansible_tutorial/templates/website.html.j2    # Lähtefail !!!!TRY FULL PATH, IF NOT WORKING
+        dest: /var/www/html/index.html    # Sihtfail
+      notify: reload nginx
+
+  handlers:
+    - name: reload nginx
+      service:
+        name: nginx
+        state: reloaded           # reload on kergem kui restart

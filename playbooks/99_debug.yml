@@ -1,0 +1,22 @@
+---
+- name: "Debug playbook"
+  hosts: all
+  gather_facts: yes
+
+  tasks:
+    - name: "Check connectivity"
+      ping:
+
+    - name: "Show all variables"
+      debug:
+        var: hostvars[inventory_hostname]
+      tags: full
+
+    - name: "Test sudo access"
+      command: whoami
+      become: yes
+      register: sudo_test
+
+    - name: "Show sudo result"
+      debug:
+        msg: "Sudo user is: {{ sudo_test.stdout }}"
